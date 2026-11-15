@@ -1447,14 +1447,17 @@ class IssueChecker:
         ):
             if self.log.has_content("/storage/emulated/0/Android/"):
                 builder.error("ranked_failed_auth_android")
+                found_crash_cause = True
             elif (not self.log.major_java_version is None
                   and self.log.major_java_version < 17
             ):
                 builder.error("ranked_failed_auth_java_8")
+                found_crash_cause = True
+            elif self.log.has_content("Hardware uuid is unknown"):
+                builder.error("ranked_failed_auth_hwid", experimental=True)
             else:
-                builder.error("ranked_failed_auth")
-            found_crash_cause = True
-        
+                builder.error("ranked_failed_auth", experimental=True)
+
         if (not found_crash_cause
             and self.log.is_ranked_log
             and self.log.has_content("[STDERR]: 	at knot//com.mcsrranked.client.info.player.ReportSample.load")
