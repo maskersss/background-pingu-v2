@@ -469,7 +469,7 @@ More information on Toolscreen hotkeys is available [here](<https://youtu.be/LG1
     ):
         text = """To troubleshoot MiniPracticeKit not working, please verify the following:
 - A file that's at least 20 KB named **exactly** "hotbar" or "hotbar.nbt", __not__ "hotbar (1).nbt" or similar, exists in your .minecraft folder.
-- You are pressing your **Hotbar slot 1** hotkey while holding your **Load hotbar** hotkey, and both of these aren't conflicting with other hotkeys."""
+- You are pressing your **Hotbar slot 1** hotkey while holding your **Load hotbar activator** hotkey, and both of these aren't conflicting with other hotkeys."""
         return await self._respond(ctx, text, mention)
 
     @commands.slash_command(name="performance", description="Gives a guide to debugging poor Minecraft performance/lag.")
@@ -779,8 +779,9 @@ Otherwise, if you have an issue/a question, describe it{temp}, and try to provid
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
     ):
         text = """Download and run this program to set up godsens: <https://github.com/greenfrogee/Bosefi/releases/latest>. Follow all instructions Bosefi gives you.
+
 ### Green boat explanation:
-Green boat allows you to measure without having to get into a boat, which is helpful in some rare cases where you lost your boat or never had one. Though, this doesn't mean you should skip using a boat - if you turned left or right in a boat at any point of the run, you'll need to get in and out of a boat. For this reason, players overlap this with going through a Nether Portal every run. This ensures boat desync is never an issue."""
+Green boat allows you to measure without having to get into a boat, which is easier and is helpful if you don't have one. However, if you ever turn a boat left or right during a run, you must get in and out of a boat without turning left or right to reset your boat angle. You can overlap this with going through a Nether Portal; it's recommended to always do this if you have a boat."""
         return await self._respond(ctx, text, mention)
     
     @commands.slash_command(name="graalvm", description="Gives a link to the GraalVM guide.")
@@ -969,6 +970,7 @@ https://modrinth.com/modpack/speedrun"""
 [One cycle & End practice](<https://github.com/ryguy2k4/ryguy2k4endpractice/releases/latest>)
 [Overworld](<https://github.com/7rowl/OWPractice/releases/latest>)
 [Portals](<https://github.com/Mescht/Portal-Practice/releases/latest>)
+[Preemptive](<https://github.com/lollip0529/Preemptive-Map/releases/latest>)
 [Zero cycle](<https://github.com/Mescht/Zero-Practice/releases/latest>) / [Mongeycoaster variant](<https://drive.google.com/drive/folders/1Z9RSDIwlg5E6U5JdrdZPRvqM8AyqZDP->)
 Practice mods:
 [PeepoPractice, for practicing splits](<https://github.com/faluhub/peepoPractice>) (:bangbang: needs java 17+ and is incompatible with fastreset)"""
@@ -1315,7 +1317,8 @@ https://docs.google.com/spreadsheets/d/1VU6IZpyhr-3tMXC5GG4ryuqrbmQkvCKE_1nJm2ey
     ):
         text = """Video tutorial by meebie: https://youtu.be/yF4kcBk3lKo
 Original video explanation/tutorial by addlama: <https://youtu.be/2dWq2wXy43M>
-Detailed document by Mimi: <https://docs.google.com/document/d/1Xnmki5jOwuiwVnyv1b3VJLpiDWfNixgKW3zQowmpsYo/edit>"""
+Detailed document by Mimi: <https://docs.google.com/document/d/1Xnmki5jOwuiwVnyv1b3VJLpiDWfNixgKW3zQowmpsYo/edit>
+Practice map by lollip0529: <https://github.com/lollip0529/Preemptive-Map/releases>"""
         return await self._respond(ctx, text, mention)
 
     @commands.slash_command(name="zerocycle", description="Gives links to zero cycle resources.")
