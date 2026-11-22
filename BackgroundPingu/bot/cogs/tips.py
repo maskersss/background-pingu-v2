@@ -659,7 +659,7 @@ Support discord: <https://discord.gg/cXf86mXAWR>"""
     ):
         text = """To delete worlds:
 - For MCSR Ranked, you can configure how many saves are kept in Ranked Settings ➔ Performance ➔ Max World Saves.
-- For other cases, you can use the **Clear Worlds** button in [**Jingle**](<https://github.com/DuncanRuns/Jingle>) for manual deletion, or the **WorldBopper** plugin (Jingle ➔ Plugins ➔ World Bopper) in Jingle for automatic deletion and more customization."""
+- For other cases, you can use the **Clear Worlds** button in [**Jingle**](<https://github.com/DuncanRuns/Jingle/releases/latest>) for manual deletion, or the **WorldBopper** plugin (Jingle ➔ Plugins ➔ World Bopper) in Jingle for automatic deletion and more customization."""
         return await self._respond(ctx, text, mention)
     
     @commands.slash_command(name="seedqueue", description="Gives resources for SeedQueue, a wall/multiinstance mod.")
