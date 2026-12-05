@@ -32,6 +32,7 @@ class IssueChecker:
             "Toolscreen",
         ]
         self.java_17_mods = [
+            "mcsr-tandem",
             "areessgee",
             "peepopractice",
             "standardsettings-1.2.3.1+1.16.5",
@@ -56,6 +57,7 @@ class IssueChecker:
         ]
         self.assume_as_legal = [
             "mcsrranked",
+            "mcsr-tandem",
             "mangodfps",
             "statsperreset",
             "ninjabrain-bot",
@@ -218,6 +220,8 @@ class IssueChecker:
         if self.log.is_ranked_log: footer += " Ranked"
         elif self.log.is_draftout_log: footer += " Draftout"
         elif self.log.is_ssg_log: footer += " SSG"
+        elif self.log.has_mod("fsg-mod"): footer += " FSG"
+        elif self.log.has_mod("mcsr-tandem"): footer += " Tandem"
         elif is_mcsr_log: footer += " RSG"
         elif not self.log.mod_loader is None: footer += f" {self.log.mod_loader.value}"
         

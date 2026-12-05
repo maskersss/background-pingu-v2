@@ -999,7 +999,11 @@ class Log:
                 "chunkcacher",
                 "speedrunigt",
             ]
-        elif not self.has_mod("mcsrranked") and not self.has_mod("peepopractice") and not self.is_draftout_log:
+        elif (not self.is_ranked_log
+              and not self.is_draftout_log
+              and not self.has_mod("peepopractice")
+              and not self.has_mod("mcsr-tandem")
+        ):
             mods += [
                 "antigone",
                 "speedrunigt",
