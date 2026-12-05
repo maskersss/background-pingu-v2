@@ -1291,7 +1291,7 @@ class IssueChecker:
         if self.log.has_content("[Updater] User declined update"):
             builder.warning("old_ts_version")
 
-        if self.log.has_pattern("Running Pre-Launch command:.*toolscreen.*\nThe process failed to start"):
+        if self.log.has_pattern(r"Running Pre-Launch command:.*toolscreen.*\n(?:The process failed to start|Process exited with code 1.)"):
             builder.error("ts_deleted_av", experimental=True)
         
         for (filename, needed_ver, mod_name, update_link) in MINIMUM_MOD_VERSIONS:
