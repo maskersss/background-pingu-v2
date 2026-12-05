@@ -1157,11 +1157,11 @@ This mod requires Atum, which should be obtained from <https://mc.sr/mods/> alon
 Join the FSG discord for the latest resources : https://discord.gg/cADcJe8ND8"""
         return await self._respond(ctx, text, mention)
 
-    @commands.slash_command(name="coop", description="Gives different ways to set up coop speedrunning.")
+    @commands.slash_command(name="coop", description="Gives different ways to set up coop speedrunning, including MCSR Tandem.")
     async def coop(
         self,
         ctx: discord.ApplicationContext,
-        type: discord.Option(str, choices=["bore", "e4mcbiat", "ngrok"], required=True),
+        type: discord.Option(str, choices=["bore", "e4mcbiat", "ngrok", "Tandem (2v2)"], required=True),
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
     ):
         if type == "bore":
@@ -1171,9 +1171,14 @@ Tutorial: <https://www.youtube.com/watch?v=8NYvWOt42kg>
         elif type == "e4mcbiat":
             text = """e4mcbiat is a java program for co-op that allows anyone to join open-to-lan worlds with a temporary address: https://discord.com/channels/83066801105145856/405839885509984256/1344741097964044299
 ⚠️ It needs to be ran with Java 11+ for it to work."""
-        else: # ngrok
+        elif type == "ngrok":
             text = """Tutorial: <https://youtu.be/lGlnVMDIZNo>
 ⚠️ For some people, ngrok seems to require credit card details."""
+        else: # tandem
+            text = """MCSR Tandem is a mod which allows duos to 2v2, similar to MCSR Ranked.
+Website: <https://mcsrtandem.com>
+Discord: https://discord.com/invite/sHY3G68rvj
+⚠️ MCSR Tandem is not a way to set up regular co-op speedrunning."""
 
         text = f"{text}\nFor alternatives, re-run this command with different options."
         return await self._respond(ctx, text, mention)
