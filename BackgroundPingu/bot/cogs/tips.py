@@ -276,6 +276,17 @@ The most important things to learn when starting out are bastion routes and one-
 In general, it's a good idea to watch top runs and top runners' streams to get a feel of how a speedrun goes. Here's a full comprehensive guide: <https://metafy.gg/guides/view/ultimate-minecraft-speedrun-guide-cIzfjeTmwOm>, but since it covers a lot of strategies it may seem overwhelming at first, so take it easy."""
         return await self._respond(ctx, text, mention)
 
+    @commands.slash_command(name="tandem", description="Links MCSR Tandem, a mod to play 2v2 coop similar to MCSR Ranked.")
+    async def tandem(
+        self,
+        ctx: discord.ApplicationContext,
+        mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
+    ):
+        text = """MCSR Tandem is a mod which allows duos to 2v2, similar to MCSR Ranked
+Website: <https://mcsrtandem.com>
+Discord: https://discord.com/invite/sHY3G68rvj"""
+        return await self._respond(ctx, text, mention)
+
     @commands.slash_command(name="tutorial", description="Links Couriway's Metafy guide.")
     async def tutorial(
         self,
@@ -1425,6 +1436,7 @@ Source code available on [GitHub](<https://github.com/maskersss/background-pingu
                     text += f"[{letter}] {', '.join(group)}\n"
                 else:
                     text += f"[#] {', '.join(group)}\n"
+            text = text.strip()
 
             in_channel = ""
             for server_id, support_cid, bot_cid in SERVER_SUPPORT_BOT_CHANNEL_IDS:
