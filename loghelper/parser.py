@@ -120,7 +120,7 @@ class Log:
             r"<0x.*>",
         ]
 
-        pattern = re.compile(r"\t- ([^\n]+)", re.DOTALL)
+        pattern = re.compile(r"(?:\t|\n        )- ([^\n]+)", re.DOTALL)
         fabric_mods = []
         for mod in pattern.findall(self._content):
             mod = mod.replace("_", "-")
