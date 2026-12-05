@@ -1292,7 +1292,10 @@ class IssueChecker:
             builder.warning("old_ts_version")
 
         if self.log.has_pattern(r"Running Pre-Launch command:.*toolscreen.*\n(?:The process failed to start|Process exited with code 1.)"):
-            builder.error("ts_deleted_av", experimental=True)
+            if self.log.has_content("toolscreen.exe"): temp = "exe"
+            else: temp = "jar"
+            builder.error("ts_deleted_av", temp, experimental=True)
+            builder.add("ts_deleted_av_1").add("ts_deleted_av_2", temp).add("ts_deleted_av_3")
         
         for (filename, needed_ver, mod_name, update_link) in MINIMUM_MOD_VERSIONS:
             mod_ver = self.log.get_mod_version(filename)
