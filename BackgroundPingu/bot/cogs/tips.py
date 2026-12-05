@@ -1066,19 +1066,6 @@ Screenshots are always a great way to describe what you did or what the issue is
 If your issue is with Minecraft, make sure to send a log by following [this image](<https://iili.io/CyBnHml.png>)."""
         return await self._respond(ctx, text, mention)
 
-    @commands.slash_command(name="eyezoom", description="Gives a link to a tutorial for Eye Zoom Macro.")
-    async def eyezoom(
-        self,
-        ctx: discord.ApplicationContext,
-        mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
-    ):
-        text = """Download Toolscreen: <https://github.com/jojoe77777/Toolscreen/releases/latest>
-Ctrl+I and assign a hotkey for **EyeZoom** (in the Basic ⟶ General tab)
-
-**Eye Line-up:**
-The right edge of the crosshair should line up with the left edge of the eye's middle pixel, as shown in the image below[:](https://cdn.discordapp.com/attachments/1431006887091900439/1462705179097825312/image.png)"""
-        return await self._respond(ctx, text, mention)
-
     @commands.slash_command(name="ram", description="Gives a guide to change the amount of allocated RAM.")
     async def ram(
         self,
