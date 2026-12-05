@@ -730,9 +730,7 @@ class IssueChecker:
                 builder.error("incompatible_srigt")
                 found_crash_cause = True
             
-            if self.log.fabric_version < version.parse("0.15.0"):
-                builder.error("really_old_fabric").add(self.log.fabric_guide, "update")
-            elif self.log.fabric_version < version.parse("0.17.0"):
+            if self.log.fabric_version < version.parse("0.17.0"):
                 builder.warning("relatively_old_fabric").add(self.log.fabric_guide, "update")
             elif self.log.fabric_version < version.parse("0.18.0"):
                 builder.note("old_fabric").add(self.log.fabric_guide, "update")
@@ -2448,8 +2446,8 @@ _Note: Simply changing the link's domain won't work – you need to re-upload th
                     if latest_version is None: continue
                     missing_mods.append(recommended_mod)
         if len(missing_mods) > 0:
-            note = f"⚠️ You seem to be missing `{len(missing_mods)}` recommended mods (`{', '.join(missing_mods)}`). See `/allowedmods` for more info."
-            if self.mode == "web": note = note.replace("`/allowedmods`", "[the MCSR Mods website](https://mc.sr/mods)")
+            note = f"⚠️ You seem to be missing `{len(missing_mods)}` recommended mods (`{', '.join(missing_mods)}`). See `/mods` for more info."
+            if self.mode == "web": note = note.replace("`/mods`", "[the MCSR Mods website](https://mc.sr/mods)")
             notes.append(note)
         
         ping = f" for <@{self.user_id}>" if self.user_id else ""
