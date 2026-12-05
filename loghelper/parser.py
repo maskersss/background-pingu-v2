@@ -526,8 +526,8 @@ class Log:
             min_limit_2 += 1300
         elif self.is_newer_than("1.14"):
             min_limit_0 += 2800
-            min_limit_1 += 1800
-            min_limit_2 += 1200
+            min_limit_1 += 2500
+            min_limit_2 += 2000
         elif self.is_newer_than("1.1"):
             min_limit_0 += 2000
             min_limit_1 += 1500
@@ -558,9 +558,11 @@ class Log:
             min_limit_1 *= 1.3
             min_limit_2 *= 1.3
         
-        if self.is_ranked_log:
+        if (self.is_ranked_log
+            or self.is_tandem_log
+        ):
             min_limit_0 += 1500
-            min_limit_1 += 700
+            min_limit_1 += 500
             min_limit_2 += 300
         
         return (min_limit_0, min_limit_1, min_limit_2)
@@ -575,11 +577,11 @@ class Log:
             max_limit_2 += 6000
         elif self.is_newer_than("1.14"):
             max_limit_0 += 10000
-            max_limit_1 += 4500
-            max_limit_2 += 3100
+            max_limit_1 += 5500
+            max_limit_2 += 4000
         elif self.is_newer_than("1.1"):
             max_limit_0 += 8000
-            max_limit_1 += 3200
+            max_limit_1 += 4000
             max_limit_2 += 2200
         else:
             max_limit_0 += 12000
@@ -607,10 +609,12 @@ class Log:
             max_limit_1 *= 1.3
             max_limit_2 *= 1.3
         
-        if self.is_ranked_log:
-            max_limit_0 += 10000
-            max_limit_1 += 7000
-            max_limit_2 += 4000
+        if (self.is_ranked_log
+            or self.is_tandem_log
+        ):
+            max_limit_0 += 9000
+            max_limit_1 += 6000
+            max_limit_2 += 2000
         
         if self.is_seedqueue_log:
             max_limit_0, max_limit_1 = None, None
@@ -929,6 +933,15 @@ class Log:
         return False
 
     @cached_property
+    def is_tandem_log(self) -> bool:
+        for tandem_mod in [
+            "mcsr-tandem"
+        ]:
+            if self.has_mod(tandem_mod): return True
+        # if self.has_content("com.mcsrranked"): return True
+        return False
+
+    @cached_property
     def is_draftout_log(self) -> bool:
         for mod in [
             "draftout",
@@ -1000,9 +1013,9 @@ class Log:
                 "speedrunigt",
             ]
         elif (not self.is_ranked_log
+              and not self.is_tandem_log
               and not self.is_draftout_log
               and not self.has_mod("peepopractice")
-              and not self.has_mod("mcsr-tandem")
         ):
             mods += [
                 "antigone",

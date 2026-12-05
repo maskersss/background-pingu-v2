@@ -221,7 +221,7 @@ class IssueChecker:
         elif self.log.is_draftout_log: footer += " Draftout"
         elif self.log.is_ssg_log: footer += " SSG"
         elif self.log.has_mod("fsg-mod"): footer += " FSG"
-        elif self.log.has_mod("mcsr-tandem"): footer += " Tandem"
+        elif self.log.is_tandem_log: footer += " Tandem"
         elif is_mcsr_log: footer += " RSG"
         elif not self.log.mod_loader is None: footer += f" {self.log.mod_loader.value}"
         
@@ -793,7 +793,7 @@ class IssueChecker:
                 max_limit_0, max_limit_1, max_limit_2 = self.log.recommended_max_allocated
                 if self.log.max_allocated > max_limit_0:
                     builder.warning("too_much_ram").add(*self.log.ram_guide)
-                elif self.log.max_allocated > max_limit_2:
+                elif self.log.max_allocated > max_limit_1:
                     builder.note("too_much_ram").add(*self.log.ram_guide)
 
         if (self.log.has_content("There is not enough space on the disk")
