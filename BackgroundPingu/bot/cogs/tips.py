@@ -1161,7 +1161,7 @@ Join the FSG discord for the latest resources : https://discord.gg/cADcJe8ND8"""
     async def coop(
         self,
         ctx: discord.ApplicationContext,
-        type: discord.Option(str, choices=["bore", "e4mcbiat", "ngrok", "Tandem (2v2)"], required=True),
+        type: discord.Option(str, choices=["e4mcbiat", "bore", "ngrok", "Tandem (2v2)"], required=True),
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
     ):
         if type == "bore":
