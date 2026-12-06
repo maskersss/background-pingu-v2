@@ -65,6 +65,7 @@ class Core(Cog):
                     msg.channel.id if not msg.channel is None else None,
                     msg.author.id if not msg.author is None else None,
                     "discord",
+                    message_content=msg.content,
                 ).check()
                 if results.has_values():
                     messages = results.build()

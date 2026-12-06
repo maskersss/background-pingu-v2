@@ -15,7 +15,8 @@ class IssueChecker:
                  server_id: int,
                  channel_id: int,
                  user_id: int,
-                 mode="web",
+                 mode: str = "web",
+                 message_content: str | None = None,
     ) -> None:
         self.legal_mods = load_mods_json()
         self.log = log
@@ -24,6 +25,7 @@ class IssueChecker:
         self.channel_id = channel_id
         self.user_id = user_id
         self.mode = mode
+        self.message_content = message_content
         self.is_discord = (mode == "discord")
         self.is_web = (mode == "web")
         self.not_mods = [
@@ -2139,6 +2141,23 @@ class IssueChecker:
                     builder.error("unknown_corrupted_mod_config", experimental=True)
                 found_crash_cause = True
         
+        if (not found_crash_cause
+            and self.is_discord
+            and self.log.is_definitely_log
+            and self.link != "message"
+            and self.message_content is not None
+            and not self.log.stacktrace
+            and not self.log.exitcode
+            and not self.log.type in [
+                LogType.CRASH_REPORT,
+                LogType.HS_ERR_PID_LOG,
+                LogType.THREAD_DUMP,
+            ]
+            and any(self.channel_id == t[1] for t in SERVER_SUPPORT_BOT_CHANNEL_IDS)
+        ):
+            content = re.sub(LINK_PATTERN, "", self.message_content)
+            if not content.strip("<> \n\t"):
+                builder.info("what_is_the_issue")
         
         if not found_crash_cause and self.is_discord and self.link == "message":
             try:
