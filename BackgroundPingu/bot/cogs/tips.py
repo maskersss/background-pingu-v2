@@ -302,7 +302,8 @@ Discord: https://discord.com/invite/sHY3G68rvj"""
         ctx: discord.ApplicationContext,
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
     ):
-        text = "If you're having issues with .jar programs on Windows, download and run **Jarfix.exe** from <https://github.com/qMaxXen/Jarfix/releases/latest> ."
+        text = """If you're having issues with .jar programs on Windows, download and run **Jarfix.exe** from <https://github.com/qMaxXen/Jarfix/releases/latest> .
+-# ⚠️ This is a different program from the Jarfix commonly found elsewhere, e.g. Google. We strongly recommend using the program linked above."""
         return await self._respond(ctx, text, mention)
 
     @commands.slash_command(name="folderinafolder", description="Explains the correct practice map folder structure.")
