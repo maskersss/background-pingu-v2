@@ -2090,6 +2090,16 @@ class IssueChecker:
                 else:
                     builder.error("unknown_corrupted_mod_config", experimental=True)
                 found_crash_cause = True
+            elif (self.server_id != 1567936318644953279
+                  and "tandem" in " ".join(wrong_mods)
+            ):
+                builder.error(
+                    "tandem_mod_crash",
+                    "s" if len(wrong_mods) > 1 else "",
+                    "`; `".join(wrong_mods[:12]),
+                    "" if len(wrong_mods) > 1 else "s",
+                )
+                found_crash_cause = True
             elif (not self.log.is_waywall_log
                   and self.server_id != 1056779246728658984
                   and "ranked" in " ".join(wrong_mods)
@@ -2105,6 +2115,7 @@ class IssueChecker:
                   and self.server_id != 83066801105145856
                   and self.server_id != 1095808506239651942
                   and self.log.is_waywall_log
+                  and not self.log.is_tandem_log
             ):
                 if len(wrong_mods) == 0: builder.error("linux_crash_not_mod")
                 else: builder.error(
