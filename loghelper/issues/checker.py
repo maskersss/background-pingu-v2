@@ -392,7 +392,7 @@ class IssueChecker:
                     temp,
                 )
         
-        if self.log.minecraft_version == "1.16.1":
+        if self.log.minecraft_version == "1.16.1" and not self.log.is_ranked_log:
             illegal_mod_versions = []
             for (filename, needed_ver, mod_name) in MINIMUM_LEGAL_MOD_VERSIONS:
                 if needed_ver == "any":
@@ -1424,18 +1424,18 @@ class IssueChecker:
                         found_crash_cause = True
 
             if len(ranked_rong_versions) > 5:
-                builder.error("ranked_rong_versions", f"`{len(ranked_rong_versions)}` mods (`{ranked_rong_versions[0]}, {ranked_rong_versions[1]}, ...`) that are", "them").add("update_mods_ranked").add(self.log.modcheck_v1_warning)
+                builder.error("ranked_rong_versions", f"`{len(ranked_rong_versions)}` mods (`{ranked_rong_versions[0]}, {ranked_rong_versions[1]}, ...`) that are", "them").add(*self.log.update_mods).add(self.log.modcheck_v1_warning)
             elif len(ranked_rong_versions) > 1:
-                builder.error("ranked_rong_versions", f"`{len(ranked_rong_versions)}` mods (`{', '.join(ranked_rong_versions)}`) that are", "them").add("update_mods_ranked").add(self.log.modcheck_v1_warning)
+                builder.error("ranked_rong_versions", f"`{len(ranked_rong_versions)}` mods (`{', '.join(ranked_rong_versions)}`) that are", "them").add(*self.log.update_mods).add(self.log.modcheck_v1_warning)
             elif len(ranked_rong_versions) > 0:
-                builder.error("ranked_rong_versions", f"a mod `{ranked_rong_versions[0]}` that is", "it").add("update_mods_ranked").add(self.log.modcheck_v1_warning)
+                builder.error("ranked_rong_versions", f"a mod `{ranked_rong_versions[0]}` that is", "it").add(*self.log.update_mods).add(self.log.modcheck_v1_warning)
 
             if len(ranked_rong_files) > 5:
-                builder.error("ranked_rong_files", f"`{len(ranked_rong_files)}` mods (`{ranked_rong_files[0]}, {ranked_rong_files[1]}, ...`) that seem", "them").add("update_mods_ranked").add(self.log.modcheck_v1_warning)
+                builder.error("ranked_rong_files", f"`{len(ranked_rong_files)}` mods (`{ranked_rong_files[0]}, {ranked_rong_files[1]}, ...`) that seem", "them").add(*self.log.update_mods).add(self.log.modcheck_v1_warning)
             elif len(ranked_rong_files) > 1:
-                builder.error("ranked_rong_files", f"`{len(ranked_rong_files)}` mods (`{', '.join(ranked_rong_files)}`) that seem", "them").add("update_mods_ranked").add(self.log.modcheck_v1_warning)
+                builder.error("ranked_rong_files", f"`{len(ranked_rong_files)}` mods (`{', '.join(ranked_rong_files)}`) that seem", "them").add(*self.log.update_mods).add(self.log.modcheck_v1_warning)
             elif len(ranked_rong_files) > 0:
-                builder.error("ranked_rong_files", f"a mod `{ranked_rong_files[0]}` that seems", "it").add("update_mods_ranked").add(self.log.modcheck_v1_warning)
+                builder.error("ranked_rong_files", f"a mod `{ranked_rong_files[0]}` that seems", "it").add(*self.log.update_mods).add(self.log.modcheck_v1_warning)
 
             if len(ranked_rong_mods) > 5:
                 builder.error("ranked_rong_mods", f"`{len(ranked_rong_mods)}` mods (`{ranked_rong_mods[0]}, {ranked_rong_mods[1]}, ...`) that are", "them")
