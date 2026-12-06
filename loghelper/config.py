@@ -40,5 +40,16 @@ MINIMUM_MOD_VERSIONS = [
     ("fsg-mod"          , "2.4.1" , "FSG Mod"    , "https://modrinth.com/mod/fsg-mod/versions/"    ),
 ]
 
+# 1.16.1 only
+# other mods may not work, i.e. antigone's & krypton's versions get extracted as 1.16.1
+MINIMUM_LEGAL_MOD_VERSIONS = [
+    # mod name substring , version , name
+    ("seedqueue"         , "1.8.1" , "SeedQueue"         ),
+    ("sodium"            , "2.3.0" , "Sodium"            ),
+    ("worldpreview"      , "6.0.0" , "WorldPreview"      ),
+    ("antiresourcereload", "1.2.1" , "AntiResourceReload"),
+    ("chunkcacher"       , "any"   , "Chunkcacher"       ),
+]
+
 LINK_PATTERN = r"https:\/\/(?:api\.)?(?:pastee\.dev|paste.ee)\/.\/\w+|https://(?:api\.)?mclo\.gs/(?:1/raw/)?\w+|https?:\/\/[\w\-_\/.]+\.(?:json|txt|log|tdump)\?(?:backend=[^&]+&)?ex=[^&]+&is=[^&]+&hm=[^&]+&|https?:\/\/[\w\-_\/.]+\.(?:json|txt|log|tdump)"
 # there's more hardcoded stuff in the code so you generally can't just update ^

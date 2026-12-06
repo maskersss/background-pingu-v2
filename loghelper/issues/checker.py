@@ -390,6 +390,21 @@ class IssueChecker:
                     temp,
                 )
         
+        if self.log.minecraft_version == "1.16.1":
+            illegal_mod_versions = []
+            for (filename, needed_ver, mod_name) in MINIMUM_LEGAL_MOD_VERSIONS:
+                if needed_ver == "any":
+                    if self.log.has_mod(filename):
+                        illegal_mod_versions.append(mod_name)
+                else:
+                    mod_ver = self.log.get_mod_version(filename)
+                    needed_ver = version.parse(needed_ver)
+                    if mod_ver is not None and mod_ver < needed_ver:
+                        illegal_mod_versions.append(f"{mod_name} {mod_ver}")
+            if len(illegal_mod_versions) > 0:
+                builder.warning("illegal_mod_versions", "`, `".join(illegal_mod_versions))
+                builder.add(*self.log.update_mods).add(self.log.modcheck_v1_warning)
+        
         if self.log.launcher == Launcher.TL:
             builder.error("tl_malware").add(self.log.setup_guide)
         

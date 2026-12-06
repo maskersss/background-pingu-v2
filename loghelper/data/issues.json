@@ -286,6 +286,7 @@
     "warning.dont_use_flatpak": "You are using `Prism` installed from Flatpak, which can cause issues due to Flatpak sandboxing and Flatpak drivers. Consider installing it [**in a different way**](https://prismlauncher.org/download) instead.",
     "warning.dont_use_java_23_plus": "You're using `Java 23+`, which has been found to reduce performance. You should use `Java 17-22` instead.",
     "warning.dont_use_snap": "You are using `Prism` installed from Snap, which can cause issues due to Snap sandboxing. Consider installing it [**in a different way**](https://prismlauncher.org/download) instead.",
+    "warning.illegal_mod_versions": "Some of your mods are outdated and therefore no longer legal for speedrunning (`{}`). You should update them.",
     "warning.linux_nvidia_crash_misspell": "You seem to have misspelled the `__GL_THREADED_OPTIMIZATIONS` enviroment variable.",
     "warning.mac_use_arm_java": "Since you use an `M`-series chip, it is recommended to use `ARM Java` instead of `amd64 Java` for better performance since it will run natively on `ARM` chips.",
     "warning.mac_use_prism": "Since you use an `M`-series chip, it is recommended to use [**Prism Launcher**](https://prismlauncher.org/) with `ARM Java` instead of `MultiMC` for better performance since `Prism` has native `ARM` support.",
