@@ -1392,7 +1392,7 @@ class IssueChecker:
             ranked_rong_files = []
             ranked_rong_mods = []
             ranked_rong_versions = []
-            ranked_anticheat = match.group(1).strip().replace("\t","")
+            ranked_anticheat = match.group(1).strip().replace("\t","").split("\n[")[0]
             
             ranked_anticheat_split = ranked_anticheat.split("These Fabric Mods are whitelisted but different version! Make sure to update these!")
             if len(ranked_anticheat_split) > 1:
