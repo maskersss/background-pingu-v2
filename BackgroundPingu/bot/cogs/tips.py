@@ -1427,13 +1427,18 @@ Source code available on [GitHub](<https://github.com/maskersss/background-pingu
             text = text.strip()
 
             in_channel = ""
+            ephemeral = False
             for server_id, support_cid, bot_cid in SERVER_SUPPORT_BOT_CHANNEL_IDS:
-                if ctx.guild_id == server_id and not bot_cid is None:
-                    in_channel = f" in <#{bot_cid}>"
-                    break
+                if ctx.guild_id == server_id:
+                    if not bot_cid is None:
+                        in_channel = f" in <#{bot_cid}>"
+                        ephemeral = ctx.channel_id != bot_cid
+                        break
+                    else:
+                        ephemeral = ctx.channel_id == support_cid
             
             text = f"{tag_count} available tags (use with `/tag`{in_channel}):```\n{text}\n```"
-            return await self._respond(ctx, text, mention)
+            return await self._respond(ctx, text, mention, ephemeral=ephemeral)
         except Exception as e:
             error = "".join(traceback.format_exception(e))
             text = f"```\n{error}\n```\n<@695658634436411404> :bug:"
