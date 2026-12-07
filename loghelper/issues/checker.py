@@ -1160,6 +1160,12 @@ class IssueChecker:
                 found_crash_cause = True
             if any(mcsr_mod.lower() in " ".join(required_mods) for mcsr_mod in self.mcsr_mods):
                 builder.add(*self.log.update_mods)
+            
+            matches = re.findall(r"Mod '(.*?)' \((?:\w+)\).*? is incompatible with any version of mod '(.*?)'", self.log._content)
+            incompatible_mods = set(matches)
+            for mod1, mod2 in incompatible_mods:
+                builder.error("incompatible_mod", mod1, mod2)
+                found_crash_cause = True
         
         if not found_crash_cause and self.log.has_pattern(r"java\.io\.IOException: Directory \'(.+?)\' could not be created"):
             builder.error("try_admin_launch")
