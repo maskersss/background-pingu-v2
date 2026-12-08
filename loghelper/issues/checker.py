@@ -1161,7 +1161,7 @@ class IssueChecker:
             if any(mcsr_mod.lower() in " ".join(required_mods) for mcsr_mod in self.mcsr_mods):
                 builder.add(*self.log.update_mods)
             
-            matches = re.findall(r"Mod '(.*?)' \((?:\w+)\).*? is incompatible with any version of mod '(.*?)'", self.log._content)
+            matches = re.findall(r"Mod '(.*?)' \([^)\n]+\).*? is incompatible with any version of mod '(.*?)'", self.log._content)
             incompatible_mods = set(matches)
             for mod1, mod2 in incompatible_mods:
                 builder.error("incompatible_mod", mod1, mod2)

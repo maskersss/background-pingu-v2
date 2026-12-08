@@ -36,16 +36,16 @@ class Log:
     def __init__(self, content: str) -> None:
         self.leaked_pc_username = False
         pattern = r"(/|\\|//|\\\\)(Users|home)(/|\\|//|\\\\)([^/\\]+)(/|\\|//|\\\\)"
-        for match in re.findall(pattern, content):
-            if match and match[3].lower() not in ["user", "admin", "********"]:
+        for match in re.finditer(pattern, content):
+            if match[4].lower() not in ["user", "admin", "********"]:
                 self.leaked_pc_username = True
                 break
         match = None
         content = re.sub(pattern, r"\1\2\3********\5", content)
 
         pattern = r"\"USERNAME=([^/\\]+)\"" # from mmc/prism logs
-        for match in re.findall(pattern, content):
-            if match and match.lower() not in ["user", "admin", "********"]:
+        for match in re.finditer(pattern, content):
+            if match[1].lower() not in ["user", "admin", "********"]:
                 self.leaked_pc_username = True
                 break
         match = None
@@ -1112,7 +1112,7 @@ class Log:
         payload = {
             "content": self._content
         }
-        response = requests.post(api_url, data=payload)
+        response = requests.post(api_url, data=payload, timeout=10)
         if response.status_code == 200:
             match = re.search(r"/(Users|home)/([^/]+)/", self._content)
             return (

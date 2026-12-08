@@ -29,7 +29,13 @@ class Paginator(View):
                     or self.builder.has("top_info", "uploaded_log")
                     or self.builder.has("top_info", "uploaded_log_2")
                 )
-    
+
+        if (not isinstance(upload_button, Button)
+            or upload_button not in self.children
+            or upload_button.disabled
+        ):
+            self.builder.log = None
+
     def update_arrow_buttons(self):
         if len(self._messages) <= 1:
             for button in (self.back_button, self.next_button):
@@ -78,6 +84,8 @@ class Paginator(View):
     async def upload_callback(self, button: Button, interaction: discord.Interaction):
         if interaction.user.id != self.post.author.id:
             return await interaction.response.send_message("You're not the original poster of this log.", ephemeral=True)
+        if self.builder.log is None:
+            return await interaction.response.send_message("This log is no longer available for reupload.", ephemeral=True)
         try:
             includes, self.reupload_url = self.builder.log.upload()
             if not self.reupload_url:
@@ -87,6 +95,7 @@ class Paginator(View):
             self.page = min(self.page, len(self._messages) - 1)
             self.update_arrow_buttons()
             button.disabled = True
+            self.builder.log = None
             await self.edit_message(interaction)
             try: await self.post.delete(reason="Re-uploaded log.")
             except discord.Forbidden: pass
