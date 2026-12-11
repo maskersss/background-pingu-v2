@@ -277,9 +277,10 @@ For other uses, see [AutoHotkey](https://discord.com/channels/83066801105145856/
         ctx: discord.ApplicationContext,
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
     ):
-        text = """The most popular category/version to run is 1.16.1 Any% Random Seed Glitchless, so we're assuming you're planning to run this category.
-
-Follow this video for a tutorial to set up Minecraft for speedrunning: <https://youtu.be/l-q-_4R8_6M>. It goes through everything from setting up Prism Launcher to installing mods and practice maps, so it's highly recommended to watch this first.
+        text = ""
+        if ctx.guild_id != 1056779246728658984:  # rankedcord
+            text += """The most popular category/version to run is 1.16.1 Any% Random Seed Glitchless, so we're assuming you're planning to run this category.\n\n"""
+        text += """Follow this video for a tutorial to set up Minecraft for speedrunning: <https://youtu.be/l-q-_4R8_6M>. It goes through everything from setting up Prism Launcher to installing mods and practice maps, so it's highly recommended to watch this first.
 
 The most important things to learn when starting out are bastion routes and one-cycling – see the below guide.
 
