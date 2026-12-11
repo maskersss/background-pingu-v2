@@ -21,6 +21,7 @@ class Core(Cog):
         if len(msg.attachments) > 0:
             for attachment in msg.attachments:
                 matches.append(attachment.url)
+        matches = list(dict.fromkeys(matches))  # deduplicate while preserving order
         if len(matches) > 3: matches = random.sample(matches, 3)
 
         logs = [(match.split("?ex")[0].split("?backend")[0], parser.Log.from_link(match)) for match in matches]
@@ -133,6 +134,8 @@ class Core(Cog):
 
     @Cog.listener()
     async def on_message(self, msg: discord.Message):
+        if msg.author.id == self.bot.user.id:
+            return
         if re.compile(IGNORE_FLAG).search(msg.content):
             return
         result = await self.check_log(msg)

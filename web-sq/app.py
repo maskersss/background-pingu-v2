@@ -9,6 +9,7 @@ from loghelper.config import *
 
 def get_logs_from_link(link, include_content=False):
     matches = re.findall(LINK_PATTERN, link)
+    matches = list(dict.fromkeys(matches))  # deduplicate while preserving order
     if len(matches) > 3:
         matches = random.sample(matches, 3)
 

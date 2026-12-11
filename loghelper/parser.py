@@ -1112,7 +1112,10 @@ class Log:
         payload = {
             "content": self._content
         }
-        response = requests.post(api_url, data=payload, timeout=10)
+        try:
+            response = requests.post(api_url, data=payload, timeout=10)
+        except requests.exceptions.RequestException:
+            return False, None
         if response.status_code == 200:
             match = re.search(r"/(Users|home)/([^/]+)/", self._content)
             return (

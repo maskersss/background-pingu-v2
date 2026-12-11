@@ -8,6 +8,7 @@ class LogCLI:
     def get_logs_from_link(self, link, include_content=False):
         link_pattern = LINK_PATTERN
         matches = re.findall(link_pattern, link)
+        matches = list(dict.fromkeys(matches))  # deduplicate while preserving order
         if len(matches) > 3: matches = random.sample(matches, 3)
 
         logs = [(match.split("?ex")[0], parser.Log.from_link(match)) for match in matches]
