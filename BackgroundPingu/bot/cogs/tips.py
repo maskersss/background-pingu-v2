@@ -659,7 +659,8 @@ Discord: <https://discord.gg/NSpJHVRgAR>"""
         ctx: discord.ApplicationContext,
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
     ):
-        text = "The pie chart may occasionally bug and give spikes significantly higher than expected. Assuming you're on Windows and your Minecraft is using an NVIDIA GPU, you can fix this by turning off \"Threaded optimization\" in the NVIDIA Control Panel, which you can access by right-clicking your Desktop[:](https://cdn.discordapp.com/attachments/433058639956410383/1166992505296920628/image.png)"
+        text = """The pie chart may occasionally bug and give spikes significantly higher than expected. Assuming you're on Windows and your Minecraft is using an NVIDIA GPU, you can fix this by turning off "Threaded optimization" in the NVIDIA Control Panel, which you can access by right-clicking your Desktop (see below image)[.](https://cdn.discordapp.com/attachments/433058639956410383/1166992505296920628/image.png)
+For Linux users, refer to [this](<https://github.com/CaffeineMC/sodium-fabric/wiki/Driver-Compatibility#for-linux-users>) link."""
         return await self._respond(ctx, text, mention)
 
     @commands.slash_command(name="jingle", description="Gives a link to Jingle's GitHub page.")
@@ -1390,15 +1391,19 @@ Download **(read the above warning)**:
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
     ):
         server_id = ctx.guild_id
-        channel = "a support channel"
-        for sid, cid, _ in SERVER_SUPPORT_BOT_CHANNEL_IDS:
-            if sid == server_id and not cid is None:
-                channel = f"<#{cid}> "
+        s_channel = "a support channel"
+        b_channel = ""
+        for sid, s_cid, b_cid in SERVER_SUPPORT_BOT_CHANNEL_IDS:
+            if sid == server_id:
+                if not s_cid is None:
+                    s_channel = f"<#{s_cid}> "
+                if not b_cid is None:
+                    b_channel = f" in <#{b_cid}>"
                 break
         
         text = f"""If you have an issue with Minecraft, send the log as an attachment or as a [mclo.gs](<https://mclo.gs/>)/pastee.dev link for the bot to provide suggestions.
-See `/tags` for a list of all available tags related to MCSR strategies, guides, and more.
-If you need help, please ask in {channel}.
+Do `/tags`{b_channel} for a list of all available tags related to MCSR strategies, guides, and more.
+If you need help, please ask in {s_channel}.
 
 If you have any questions/suggestions about the bot, feel free to ping or dm `maskers`.
 Source code available on [GitHub](<https://github.com/maskersss/background-pingu-v2>)."""

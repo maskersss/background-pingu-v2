@@ -1325,7 +1325,8 @@ class IssueChecker:
             needed_ver = version.parse(needed_ver)
             if not mod_ver is None and mod_ver < needed_ver:
                 builder.error("old_mod_version", mod_name, update_link)
-                if self.log.is_prism: builder.add("update_mods_prism")
+                if self.log.is_prism:
+                    builder.add("update_mods_prism").add("download_mods_prism_mcsr")
                 if (self.log.type == LogType.FULL_LOG
                     or not self.log.is_multimc_or_fork
                 ): found_crash_cause = True
@@ -1656,7 +1657,8 @@ class IssueChecker:
                 builder.error("corrupted_file", name)
                 if "/mods/mcsrranked-" in name:
                     builder.add("mod_download", "MCSR Ranked", "https://modrinth.com/mod/mcsr-ranked")
-                    if self.log.is_prism: builder.add("download_mods_prism")
+                    if self.log.is_prism:
+                        builder.add("download_mods_prism").add("download_mods_prism_mcsr")
                 found_crash_cause = True
         
         if self.log.has_mod("serversiderng"):
