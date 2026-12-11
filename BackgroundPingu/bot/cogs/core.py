@@ -1,4 +1,4 @@
-import discord, logging, psutil, random, re, traceback
+import discord, hashlib, logging, psutil, random, re, time, traceback
 from datetime import datetime
 from discord import commands
 from discord.ext.commands import Cog
@@ -19,6 +19,28 @@ class Core(Cog):
     def __init__(self, bot: BackgroundPingu) -> None:
         super().__init__()
         self.bot = bot
+        self._recent_messages: dict[bytes, float] = {}
+    
+    @staticmethod
+    def _key(user_id: int, channel_id: int) -> bytes:
+        return hashlib.blake2b(
+            f"{user_id}\0{channel_id}".encode("utf-8"),
+            digest_size=16,
+        ).digest()
+
+    def _is_first_message(self, user_id: int, channel_id: int) -> bool:
+        key = self._key(user_id, channel_id)
+        now = time.monotonic()
+        self._recent_messages = {
+            key: expiry
+            for key, expiry in self._recent_messages.items()
+            if expiry > now
+        }
+
+        is_first_message = key not in self._recent_messages
+        # check for messages within the last 30 min
+        self._recent_messages[key] = now + 30 * 60
+        return is_first_message
     
     async def get_logs_from_message(self, msg: discord.Message, include_content=False):
         link_pattern = LINK_PATTERN
@@ -50,7 +72,13 @@ class Core(Cog):
 
         return logs
     
-    async def check_log(self, msg: discord.Message, include_content=False, uid: int | None = None):
+    async def check_log(
+        self,
+        msg: discord.Message,
+        include_content: bool = False,
+        uid: int | None = None,
+        first_message: bool = False,
+    ):
         if uid is None: uid = msg.author.id
         if (not include_content
             and not msg.author.id in IGNORED_USERS
@@ -78,6 +106,7 @@ class Core(Cog):
                     msg.author.id if not msg.author is None else None,
                     "discord",
                     message_content=msg.content,
+                    first_message=first_message,
                 ).check()
                 if results.has_values():
                     messages = results.build()
@@ -165,9 +194,10 @@ class Core(Cog):
     async def on_message(self, msg: discord.Message):
         if msg.author.id == self.bot.user.id:
             return
+        first_message = self._is_first_message(msg.author.id, msg.channel.id)
         if re.compile(IGNORE_FLAG).search(msg.content):
             return
-        result = await self.check_log(msg)
+        result = await self.check_log(msg, first_message=first_message)
         if self.should_reply(result):
             try:
                 # discord has a 2000 character limit

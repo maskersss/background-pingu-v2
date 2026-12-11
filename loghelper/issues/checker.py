@@ -10,13 +10,14 @@ from ..config import *
 
 class IssueChecker:
     def __init__(self,
-                 log: Log,
-                 link: str,
-                 server_id: int,
-                 channel_id: int,
-                 user_id: int,
-                 mode: str = "web",
-                 message_content: str | None = None,
+        log: Log,
+        link: str,
+        server_id: int,
+        channel_id: int,
+        user_id: int,
+        mode: str = "web",
+        message_content: str | None = None,
+        first_message: bool = False,
     ) -> None:
         self.legal_mods = load_mods_json()
         self.log = log
@@ -26,6 +27,7 @@ class IssueChecker:
         self.user_id = user_id
         self.mode = mode
         self.message_content = message_content
+        self.first_message = first_message
         self.is_discord = (mode == "discord")
         self.is_web = (mode == "web")
         self.not_mods = [
@@ -2162,6 +2164,7 @@ class IssueChecker:
         
         if (not found_crash_cause
             and self.is_discord
+            and self.first_message
             and self.log.is_definitely_log
             and self.link != "message"
             and self.message_content is not None
