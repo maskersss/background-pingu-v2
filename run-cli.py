@@ -1,8 +1,9 @@
 import argparse, json, random, re, traceback
-from loghelper.issues.builder import IssueBuilder
-from loghelper.issues.checker import IssueChecker
+
 from loghelper import parser
 from loghelper.config import *
+from loghelper.logging_config import setup_logging
+from loghelper.issues.checker import IssueChecker
 
 class LogCLI:
     def get_logs_from_link(self, link, include_content=False):
@@ -91,4 +92,5 @@ def main():
 
 
 if __name__ == "__main__":
+    setup_logging()
     main()

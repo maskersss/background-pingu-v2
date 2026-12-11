@@ -7,6 +7,7 @@ dependencies = [
   "requests==2.30.0",
   "packaging==23.1",
   "semver==3.0.1",
+  "psutil>=7.2.2",
 ]
 
 [build-system]

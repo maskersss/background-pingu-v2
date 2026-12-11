@@ -1,7 +1,11 @@
-import enum, hashlib, re, requests
+import enum, hashlib, logging, re, requests
+from time import perf_counter
 from packaging import version
 from cached_property import cached_property
+
 from .config import *
+
+logger = logging.getLogger(__name__)
 
 class OperatingSystem(enum.IntEnum):
     WINDOWS = enum.auto()
@@ -82,15 +86,29 @@ class Log:
         if paste_ee_match: link = f"https://pastee.dev/d/{paste_ee_match.group(1)}/0"
         elif mclogs_match: link = f"https://api.mclo.gs/1/raw/{mclogs_match.group(1)}"
         elif not ".txt" in link and not ".log" in link and not ".tdump" in link and not ".json" in link: return None
+
+        if paste_ee_match: temp = "pastee.dev"
+        elif mclogs_match: temp = "mclo.gs"
+        else: temp = "other"
+        
+        logger.debug("Downloading log")
+        start = perf_counter()
         try:
             res = requests.get(link, timeout=timeout)
         except requests.exceptions.Timeout:
+            logger.warning(f"Log download from {temp} timed out")
             return Log("__PINGU__DOWNLOAD_ERROR__timeout__")
+        duration = perf_counter() - start  # seconds
+
+        if res.status_code == 404:
+            return None
+        if duration > 1:
+            logger.warning(f"Slow log download from {temp}: {duration:.2f}s")
         if res.status_code == 200:
-            return Log(res.text.replace("\r", ""))
-        elif res.status_code != 404:
-            return Log(f"__PINGU__DOWNLOAD_ERROR__{res.status_code}__")
-        return None
+            log = Log(res.text.replace("\r", ""))
+            return log
+        logger.warning(f"Log download from {temp} failed (HTTP {res.status_code})")
+        return Log(f"__PINGU__DOWNLOAD_ERROR__{res.status_code}__")
 
     @cached_property
     def mods(self) -> list[str]:
@@ -1112,16 +1130,27 @@ class Log:
         payload = {
             "content": self._content
         }
+
+        start = perf_counter()
         try:
             response = requests.post(api_url, data=payload, timeout=10)
-        except requests.exceptions.RequestException:
+        except requests.exceptions.Timeout:
+            logger.warning("Log upload to mclo.gs timed out")
             return False, None
+        except requests.exceptions.RequestException:
+            logger.warning("Log upload to mclo.gs failed")
+            return False, None
+        
+        duration = perf_counter() - start  # seconds
+        if duration > 1:
+            logger.warning(f"Slow log upload to mclo.gs: {duration:.2f}s")
         if response.status_code == 200:
             match = re.search(r"/(Users|home)/([^/]+)/", self._content)
             return (
                 bool(match) and match.group(2).lower() not in ["user", "admin", "********"],
                 response.json().get("url")
             )
+        logger.warning(f"Log upload to mclo.gs failed (HTTP {response.status_code})")
         return (False, None)
     
     def __str__(self) -> str:

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 19.10.2026_
+_Last updated: 11.12.2026_
 
 ## Overview
 
@@ -21,7 +21,7 @@ Background Pingu processes information, including:
 - **Discord bot:** Message content, attachments, and associated metadata, including user, server, and channel IDs. The bot processes this information from received messages and in response to user interactions.
 - **Websites:** Text and links submitted by users for analysis. Technical information, including IP addresses, may also be processed by infrastructure providers such as Cloudflare when users access the websites.
 
-This information is used to provide technical assistance, analyse potential issues, and generate responses. We do not use processed information to train AI or machine learning models.
+This information is used to provide technical assistance, analyse potential issues, generate responses, maintain service reliability and prevent abuse. We do not use processed information to train AI or machine learning models.
 
 We rely on our legitimate interests in operating Background Pingu and providing technical assistance.
 
@@ -35,7 +35,7 @@ The websites use third-party infrastructure and external resources, including Cl
 
 ## Storage and Retention
 
-Background Pingu processes messages, logs, and other submitted information temporarily in memory and does not maintain a persistent database of this content. When accessing the websites, technical information such as IP addresses may be recorded in server logs as part of normal service operation.
+Background Pingu processes messages, logs, and other submitted information temporarily in memory and does not maintain a persistent database of this content. User IDs, timestamps, log sizes and performance measurements may be retained in the Discord bot's terminal history when processing logs downloaded from links or attachments. Older entries are discarded as the terminal history fills up. When accessing the websites, technical information such as IP addresses may be recorded in server logs as part of normal service operation.
 
 Messages and responses posted on Discord, as well as logs uploaded to external services such as mclo.gs, may remain accessible according to those services' retention and deletion policies.
 

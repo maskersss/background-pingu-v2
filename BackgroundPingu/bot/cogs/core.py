@@ -1,7 +1,9 @@
-import discord, re, traceback, random
+import discord, logging, psutil, random, re, traceback
+from datetime import datetime
 from discord import commands
 from discord.ext.commands import Cog
-from datetime import datetime
+from time import perf_counter
+
 from BackgroundPingu.bot.main import BackgroundPingu
 from BackgroundPingu.bot import ocr
 from loghelper.issues.builder import IssueBuilder
@@ -9,6 +11,9 @@ from loghelper.issues.checker import IssueChecker
 from loghelper import parser
 from loghelper.config import *
 from BackgroundPingu.bot.ui import views
+
+logger = logging.getLogger(__name__)
+process = psutil.Process()
 
 class Core(Cog):
     def __init__(self, bot: BackgroundPingu) -> None:
@@ -24,7 +29,10 @@ class Core(Cog):
         matches = list(dict.fromkeys(matches))  # deduplicate while preserving order
         if len(matches) > 3: matches = random.sample(matches, 3)
 
-        logs = [(match.split("?ex")[0].split("?backend")[0], parser.Log.from_link(match)) for match in matches]
+        logs = [(
+            match.split("?ex")[0].split("?backend")[0],
+            parser.Log.from_link(link=match),
+        ) for match in matches]
         logs = [(link, log) for (link, log) in logs if not log is None]
         logs = sorted(logs, key=lambda x: len(x[1]._content), reverse=True) # check the longest logs first
         if include_content:
@@ -42,13 +50,15 @@ class Core(Cog):
 
         return logs
     
-    async def check_log(self, msg: discord.Message, include_content=False):
+    async def check_log(self, msg: discord.Message, include_content=False, uid: int | None = None):
+        if uid is None: uid = msg.author.id
         if (not include_content
             and not msg.author.id in IGNORED_USERS
             and any(msg.channel.id in [t[1], t[2]] for t in SERVER_SUPPORT_BOT_CHANNEL_IDS)
         ):
             include_content = True
 
+        start = perf_counter()
         found_result = False
         result = {
             "text": None,
@@ -56,6 +66,7 @@ class Core(Cog):
             "view": None
         }
         logs = await self.get_logs_from_message(msg, include_content)
+        size = sum(len(log._content) for link, log in logs if link != "message")
         
         for link, log in logs:
             try:
@@ -78,9 +89,19 @@ class Core(Cog):
                 result["text"] = f"```\n{error}\n```\n<@695658634436411404> :bug:"
                 found_result = True
             if found_result: break
+        
+        if size:
+            logger.info(
+                f"Parsed {sum(1 for link, log in logs if link != 'message')} logs from {uid}: "
+                f"{size / 1024:.0f} KB, "
+                f"{perf_counter() - start:.2f}s, "
+                f"{process.memory_info().rss / 1024**2:.1f} MB RSS"
+            )
         return result
     
-    async def get_settings(self, msg: discord.Message) -> tuple[str, bool]:
+    async def get_settings(self, msg: discord.Message, uid: int | None = None) -> tuple[str, bool]:
+        if uid is None: uid = msg.author.id
+        start = perf_counter()
         found_result = False
         result = None
         
@@ -105,6 +126,14 @@ class Core(Cog):
                 found_result = True
             if found_result: break
         
+        if logs:
+            size = sum(len(log._content) for link, log in logs)
+            logger.info(
+                f"Parsed {len(logs)} logs from {uid}: "
+                f"{size / 1024:.0f} KB, "
+                f"{perf_counter() - start:.2f}s, "
+                f"{process.memory_info().rss / 1024**2:.1f} MB RSS"
+            )
         return (result, found_result)
 
     async def build_embed(self, results: IssueBuilder, messages: list[str], msg: discord.Message):
@@ -181,14 +210,14 @@ class Core(Cog):
     
     @commands.message_command(name="Check Log")
     async def check_log_cmd(self, ctx: discord.ApplicationContext, msg: discord.Message):
-        result = await self.check_log(msg, include_content=True)
+        result = await self.check_log(msg, uid=ctx.author.id, include_content=True)
         if self.should_reply(result):
             return await ctx.response.send_message(content=result["text"], embed=result["embed"], view=result["view"])
         return await ctx.response.send_message(":x: **No log or no issues found in this message.**", ephemeral=True)
     
     @commands.message_command(name="Recommend Settings")
     async def recommend_settings_cmd(self, ctx: discord.ApplicationContext, msg: discord.Message):
-        reply, found_result = await self.get_settings(msg)
+        reply, found_result = await self.get_settings(msg, uid=ctx.author.id)
         if found_result:
             return await ctx.response.send_message(content=reply)
         return await ctx.response.send_message("❌ **No log found in this message.**", ephemeral=True)

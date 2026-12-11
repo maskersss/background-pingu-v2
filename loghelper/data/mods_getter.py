@@ -1,7 +1,9 @@
-import json, requests
+import json, logging, requests
 from pathlib import Path
 
 from loghelper.config import LEGALMODS_JSON_URL
+
+logger = logging.getLogger(__name__)
 
 ignored = []
 
@@ -11,13 +13,13 @@ def get_mods(start: bool=True):
     def format_version(version: str) -> str:
         if version.count(".") == 1: version += ".0"
         if version.count(".") != 2 and (len(version) <= 2 or version[2] != "w"):
-            print(f"[mods_getter] potentially invalid version while downloading mod metadata: {version}")
+            logger.warning(f"potentially invalid version while downloading mod metadata: {version}")
         return version
-    
-    if start: print("Getting mods...")
+
     path = Path(__file__).parent / "mods.json"
     mods = []
     link = LEGALMODS_JSON_URL
+    if start: logger.info(f"Fetching mods from {link}")
     headers = {'Cache-Control': 'no-cache'}
     res = requests.get(link, headers=headers, timeout=10)
     if res.status_code == 200:
@@ -42,6 +44,8 @@ def get_mods(start: bool=True):
             mods.append(item)
         with open(path, "w") as f:
             json.dump(mods, f, indent=4)
-    if start: print("  Finished getting mods.")
+        if start: logger.info(f"Loaded {len(mods)} mods")
+    else:
+        logger.warning(f"Failed to fetch mods (HTTP {res.status_code})")
 
     return mods

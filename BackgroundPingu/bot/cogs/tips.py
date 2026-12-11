@@ -1,4 +1,4 @@
-import asyncio, discord, hashlib, json, re, requests, time, traceback
+import asyncio, discord, hashlib, json, logging, psutil, re, requests, time, traceback
 from discord import commands
 from discord.ext.commands import Cog
 from typing import Literal
@@ -8,6 +8,9 @@ from loghelper.issues.builder import IssueBuilder
 from loghelper.issues.checker import IssueChecker
 from loghelper import parser
 from loghelper.config import *
+
+logger = logging.getLogger(__name__)
+process = psutil.Process()
 
 class Tips(Cog):
     def __init__(self, bot: BackgroundPingu) -> None:
@@ -71,7 +74,8 @@ class Tips(Cog):
             if ctx.channel_id == 1271835972912545904: text += "\n_If you're still confused, you should ask in https://discord.com/channels/1262887973154848828/1262901524619595887._"
             return await self._respond(ctx, text, mention)
 
-        link = match.group(0)     
+        link = match.group(0)
+        start = time.perf_counter()
         (link, log) = (link.split("?ex")[0], parser.Log.from_link(link=link, timeout=2))
         if log is None:
             text = "The link you provided is not valid. Please get a link to the log and provide it as a command parameter for this command[:](https://cdn.discordapp.com/attachments/531598137790562305/575381000398569493/unknown.png)"
@@ -86,6 +90,12 @@ class Tips(Cog):
             ctx.author.id,
             "discord",
         ).seedqueue_settings()
+        logger.info(
+            f"Parsed 1 log from {ctx.author.id}: "
+            f"{len(log._content) / 1024:.0f} KB, "
+            f"{time.perf_counter() - start:.2f}s, "
+            f"{process.memory_info().rss / 1024**2:.1f} MB RSS"
+        )
         
         if not success:
             if re.fullmatch(LINK_PATTERN, log._content.strip()):
