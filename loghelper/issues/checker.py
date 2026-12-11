@@ -1046,7 +1046,7 @@ class IssueChecker:
             if self.log.is_waywall_log and self.log.has_mod("sleepbackground"):
                 builder.note("waywall_sleepbg")
             
-            if self.log.has_env_var("GL_THREADED_OPTIMIZATIONS") and not self.log.has_env_var("__GL_THREADED_OPTIMIZATIONS"):
+            if self.log.has_env_var("GL_THREADED_OPTIMIZATION") and not self.log.has_env_var("__GL_THREADED_OPTIMIZATIONS"):
                 builder.warning("linux_nvidia_crash_misspell")
         # linux crashes end
 
