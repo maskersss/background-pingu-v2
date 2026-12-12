@@ -1121,6 +1121,15 @@ Advanced configuration tutorial: <https://youtu.be/LG13ljK9RPs>
 Discord: <https://discord.gg/invite/A2v6bCJg6K>"""
         return await self._respond(ctx, text, mention)
 
+    @commands.slash_command(name="threaddump", description="Explains how to capture a thread dump for freezes / ghost nethers/dimensions.")
+    async def threaddump(
+        self,
+        ctx: discord.ApplicationContext,
+        mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
+    ):
+        text = """Thread dumps are very helpful for diagnosing ghost dimensions or freezes or similar issues. If you encounter one, please get one __before closing Minecraft__ by following this frontcage post: https://frontcage.com/t/how-to-capture-a-thread-dump/91"""
+        return await self._respond(ctx, text, mention)
+
     @commands.slash_command(name="fnlock", description="Explains that you need to turn off FnLock.")
     async def fnlock(
         self,
