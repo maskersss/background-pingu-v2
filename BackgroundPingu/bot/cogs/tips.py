@@ -390,15 +390,6 @@ Discord: https://discord.com/invite/sHY3G68rvj"""
 Download: <https://github.com/Ninjabrain1/Ninjabrain-Bot/releases/latest>
 Tutorial: https://youtu.be/l-q-_4R8_6M?t=713 (timestamped)"""
         return await self._respond(ctx, text, mention)
-
-    @commands.slash_command(name="nbbfaq", description="Links a Ninjabrain Bot FAQ document.")
-    async def nbbfaq(
-        self,
-        ctx: discord.ApplicationContext,
-        mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
-    ):
-        text = """https://docs.google.com/document/d/1aYxL747PI6Lr0rgPSFmO-wvL6P7-YPLpNJewCJU86n0"""
-        return await self._respond(ctx, text, mention)
     
     @commands.slash_command(name="nbbdebug", description="Gives a guide to debugging Ninjabrain Bot.")
     async def nbbdebug(
