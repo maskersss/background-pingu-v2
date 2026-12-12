@@ -1,4 +1,4 @@
-import discord
+import asyncio, discord
 from discord.ui import View, Button
 from loghelper.issues.builder import IssueBuilder
 
@@ -17,6 +17,7 @@ class Paginator(View):
         self.next_button = self.get_item("next")
         self.update_arrow_buttons()
         upload_button = self.get_item("upload")
+        self._uploading = False
         if isinstance(upload_button, Button):
             if (not self.builder.log.leaked_pc_username
                 and (not self.builder.log.is_maybe_log
@@ -60,7 +61,18 @@ class Paginator(View):
         footer = " • ".join(footer)
         embed.set_footer(text=footer)
 
-        return await interaction.response.edit_message(content="" if self.reupload_url is None else f"<{self.reupload_url}>", embeds=[embed], view=self)
+        if interaction.response.is_done():
+            return await interaction.edit_original_response(
+                content="" if self.reupload_url is None else f"<{self.reupload_url}>",
+                embeds=[embed],
+                view=self,
+            )
+        else:
+            return await interaction.response.edit_message(
+                content="" if self.reupload_url is None else f"<{self.reupload_url}>",
+                embeds=[embed],
+                view=self,
+            )
 
     @discord.ui.button(emoji="⬅️", custom_id="back", disabled=True)
     async def back_callback(self, button: Button, interaction: discord.Interaction):
@@ -84,10 +96,15 @@ class Paginator(View):
     async def upload_callback(self, button: Button, interaction: discord.Interaction):
         if interaction.user.id != self.post.author.id:
             return await interaction.response.send_message("You're not the original poster of this log.", ephemeral=True)
+        if self._uploading or button.disabled:
+            return await interaction.response.defer()
         if self.builder.log is None:
             return await interaction.response.send_message("This log is no longer available for reupload.", ephemeral=True)
+        self._uploading = True
+        
         try:
-            includes, self.reupload_url = self.builder.log.upload()
+            await interaction.response.defer()
+            includes, self.reupload_url = await asyncio.to_thread(self.builder.log.upload)
             if not self.reupload_url:
                 raise RuntimeError("Failed to re-upload log.")
             self.builder.top_info("uploaded_log" + ("_2" if includes else ""), self.reupload_url)
@@ -101,5 +118,7 @@ class Paginator(View):
             except discord.Forbidden: pass
         except (discord.errors.NotFound, RuntimeError):
             try:
-                return await interaction.response.send_message("Something went wrong while re-uploading this log. Try again.", ephemeral=True)
+                return await interaction.followup.send("Something went wrong while re-uploading this log. Try again.", ephemeral=True)
             except (discord.errors.NotFound, discord.errors.InteractionResponded): pass
+        finally:
+            self._uploading = False
