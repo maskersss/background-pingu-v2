@@ -1017,8 +1017,10 @@ class Log:
             "sodium",
             "lithium",
             "antiresourcereload",
-            "state-output",
         ]
+
+        if not self.has_mod("state-output"):
+            mods.append("hermes")
 
         if self.launcher != Launcher.OFFICIAL_LAUNCHER and not self.is_newer_than("1.17"):
             mods.append("voyager")
