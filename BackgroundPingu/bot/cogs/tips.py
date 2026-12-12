@@ -1,7 +1,10 @@
-import asyncio, discord, hashlib, json, logging, psutil, re, requests, time, traceback
+import asyncio, discord, hashlib, io, json, logging, psutil, re, requests, sqlite3, time, traceback
+from contextlib import contextmanager, closing
+from datetime import datetime, timezone, timedelta
 from discord import commands
 from discord.ext.commands import Cog
 from typing import Literal
+from pathlib import Path
 
 from BackgroundPingu.bot.main import BackgroundPingu
 from loghelper.issues.builder import IssueBuilder
@@ -12,6 +15,8 @@ from loghelper.config import *
 logger = logging.getLogger(__name__)
 process = psutil.Process()
 
+COMMAND_USAGE_DB = Path(__file__).resolve().parents[2] / "command_usage.db"
+
 class Tips(Cog):
     def __init__(self, bot: BackgroundPingu) -> None:
         super().__init__()
@@ -19,6 +24,71 @@ class Tips(Cog):
         self._lock = asyncio.Lock()
         self.bot = bot
 
+    @staticmethod
+    @contextmanager
+    def _usage_db():
+        COMMAND_USAGE_DB.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(COMMAND_USAGE_DB, timeout=1)) as db:
+            with db:
+                db.execute("""
+                    CREATE TABLE IF NOT EXISTS command_usage (
+                        date TEXT NOT NULL,
+                        command TEXT NOT NULL,
+                        count INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY (date, command)
+                    )
+                """)
+                yield db
+
+    def _record_command(self, command: str):
+        today = datetime.now(timezone.utc).date().isoformat()
+
+        with self._usage_db() as db:
+            db.execute("""
+                INSERT INTO command_usage (date, command, count)
+                VALUES (?, ?, 1)
+                ON CONFLICT (date, command)
+                DO UPDATE SET count = count + 1
+            """, (today, command))
+    
+    def _get_command_usage(self, days: int) -> dict[str, int]:
+        today = datetime.now(timezone.utc).date()
+        since = today - timedelta(days=days) if days else datetime.min.date()
+
+        with self._usage_db() as db:
+            return dict(db.execute("""
+                SELECT command, SUM(count)
+                FROM command_usage
+                WHERE date >= ? AND date < ?
+                GROUP BY command
+            """, (since.isoformat(), today.isoformat())))
+
+    async def _tag_stats(
+        self,
+        ctx: discord.ApplicationContext,
+        period: Literal["30 days", "180 days", "All time"],
+    ):
+        days = {"30 days": 30, "180 days": 180, "All time": 0}[period]
+        ephemeral = any(ctx.channel_id == cid for _, cid, _ in SERVER_SUPPORT_BOT_CHANNEL_IDS)
+
+        try:
+            usage = await asyncio.to_thread(self._get_command_usage, days)
+        except Exception:
+            logger.exception("Failed to get tag usage stats")
+            return await self._respond(ctx, "Failed to get tag usage stats", ephemeral=True)
+
+        for command in self.get_commands():
+            if isinstance(command, discord.SlashCommand):
+                usage.setdefault(command.name, 0)
+
+        usage = dict(sorted(usage.items(), key=lambda item: (-item[1], item[0])))
+        file = discord.File(
+            io.BytesIO(json.dumps(usage, indent=4).encode("utf-8")),
+            filename="tag_stats.json",
+        )
+
+        return await self._respond(ctx, "", ephemeral=ephemeral, file=file)
+    
     @staticmethod
     def likely_os(server_id: int | None) -> Literal["Linux", "Windows", "macOS"]:
         if server_id == 1095808506239651942: # linuxcord
@@ -48,15 +118,21 @@ class Tips(Cog):
             self._ratelimits[key] = now + COMMAND_DELAY
             return False
 
-    async def _respond(self, ctx, text, mention=None, ephemeral=False, ratelimit=True):
+    async def _respond(self, ctx, text, mention=None, *, ephemeral=False, ratelimit=True, file=None):
+        if any(ctx.channel_id == cid for _, cid, _ in SERVER_SUPPORT_BOT_CHANNEL_IDS):
+            try:
+                await asyncio.to_thread(self._record_command, ctx.command.name)
+            except Exception:
+                logger.exception("Failed to record command usage")
         if not ephemeral and ratelimit:
             if await self._should_ratelimit(ctx.channel_id, text):
                 text = "This exact command was just sent in this channel."
                 ephemeral = True
+                file = None
         if mention:
             text = f"{mention.mention}\n{text}"
-        return await ctx.respond(text, ephemeral=ephemeral)
-
+        return await ctx.respond(text, ephemeral=ephemeral, file=file)
+    
     @commands.slash_command(name="recommend_settings", description="Gives recommended settings for SeedQueue based on a log.")
     async def recommend_settings(
         self,
@@ -1414,8 +1490,17 @@ Source code available on [GitHub](<https://github.com/maskersss/background-pingu
     async def tags(
         self,
         ctx: discord.ApplicationContext,
+        stats: discord.Option(
+            str,
+            description="Fetch tag usage statistics",
+            choices=["30 days", "180 days", "All time"],
+            required=False,
+            default=None,
+        ),
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
     ):
+        if stats is not None:
+            return await self._tag_stats(ctx, stats)
         try:
             with open("BackgroundPingu/bot/cogs/tips.py", "r", errors="replace") as file:
                 text = file.read()

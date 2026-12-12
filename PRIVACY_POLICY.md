@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 11.12.2026_
+_Last updated: 12.12.2026_
 
 ## Overview
 
@@ -21,7 +21,7 @@ Background Pingu processes information, including:
 - **Discord bot:** Message content, attachments, and associated metadata, including user, server, and channel IDs. The bot processes this information from received messages and in response to user interactions.
 - **Websites:** Text and links submitted by users for analysis. Technical information, including IP addresses, may also be processed by infrastructure providers such as Cloudflare when users access the websites.
 
-This information is used to provide technical assistance, analyse potential issues, generate responses, maintain service reliability and prevent abuse. We do not use processed information to train AI or machine learning models.
+This information is used to provide technical assistance, analyse potential issues, generate responses, maintain service reliability, prevent abuse and improve the service through aggregate usage statistics. We do not use processed information to train AI or machine learning models.
 
 We rely on our legitimate interests in operating Background Pingu and providing technical assistance.
 
