@@ -293,7 +293,7 @@ In general, it's a good idea to watch top runs and top runners' streams to get a
         ctx: discord.ApplicationContext,
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
     ):
-        text = """MCSR Tandem is a mod which allows duos to 2v2, similar to MCSR Ranked
+        text = """MCSR Tandem is a mod (currently closed beta) which allows duos to 2v2, similar to MCSR Ranked.
 Website: <https://mcsrtandem.com>
 Discord: https://discord.com/invite/sHY3G68rvj"""
         return await self._respond(ctx, text, mention)
