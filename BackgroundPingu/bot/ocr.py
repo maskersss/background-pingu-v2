@@ -2,7 +2,7 @@ import asyncio
 import io
 import logging
 
-log = logging.getLogger("background-pingu")
+logger = logging.getLogger(__name__)
 
 try:
     from PIL import Image
@@ -33,12 +33,12 @@ async def extract_text(message) -> str:
             data = await attachment.read()
             text = await asyncio.to_thread(_run_ocr, data)
             if text:
-                log.info("OCR %s: %s", attachment.filename, text[:120])
+                logger.debug("OCR %s: %s", attachment.filename, text[:120])
                 parts.append(text)
             else:
-                log.info("OCR %s: empty result", attachment.filename)
+                logger.debug("OCR %s: empty result", attachment.filename)
         except Exception:
-            log.warning("OCR failed for %s", attachment.filename, exc_info=True)
+            logger.warning("OCR failed for %s", attachment.filename, exc_info=True)
     return " ".join(parts)
 
 

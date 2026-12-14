@@ -63,9 +63,8 @@ class Core(Cog):
             # start = time.time()
             # ocr_text = await ocr.extract_text(msg)
             # end = time.time()
-            # print("\n\n")
-            # print(f"OCR: '{ocr_text}'")
-            # print(f"OCR time: {end - start}s")
+            # logger.info(f"OCR: '{ocr_text}'")
+            # logger.info(f"OCR time: {end - start}s")
             # if ocr_text:
             #     content = f"{content}\n{ocr_text}" if content else ocr_text
             logs.append(("message", parser.Log(content)))
