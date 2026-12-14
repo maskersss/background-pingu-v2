@@ -2,10 +2,10 @@ import semver, json, random, re
 from packaging import version
 from math import sqrt
 from pathlib import Path
-from ..data_loader import load_mods_json, load_issues_json
-from ..parser import Log
+from ..data_loader import load_mods_json
 from .builder import IssueBuilder
 from ..parser import Log, ModLoader, OperatingSystem, LogType, Launcher
+from ..parser import has_substring
 from ..config import *
 
 class IssueChecker:
@@ -308,11 +308,11 @@ class IssueChecker:
                     
                     latest_version = self.get_latest_version(metadata)
                     if not latest_version is None and not (latest_version["name"] == mod or latest_version["version"].replace("+","").replace(" ","") in mod.replace("+","").replace(" ","")):
-                        if all(not weird_mod in mod.lower() for weird_mod in self.assume_as_latest):
+                        if all(not has_substring(weird_mod, mod) for weird_mod in self.assume_as_latest):
                             outdated_mods[mod_name] = latest_version["page"]
                             checked_mods[mod_name.lower()] = True
                     else: checked_mods[mod_name.lower()] = False
-                elif all(not weird_mod.lower() in mod.lower() for weird_mod in self.assume_as_legal): illegal_mods.append(mod)
+                elif all(not has_substring(weird_mod, mod) for weird_mod in self.assume_as_legal): illegal_mods.append(mod)
         
         if is_mcsr_log and len(self.log.whatever_mods) > 0:
             for recommended_mod in self.log.recommended_mods:
@@ -381,7 +381,8 @@ class IssueChecker:
 
         if len(self.log.mods) == 0:
             for mod in self.log.fabric_mods:
-                if any(weird_mod.lower() in mod.lower() for weird_mod in self.assume_as_legal): continue
+                if any(has_substring(weird_mod, mod) for weird_mod in self.assume_as_legal):
+                    continue
                 metadata = self.get_mod_metadata(mod)
                 if metadata is None: illegal_mods.append(mod)
             if is_mcsr_log and len(illegal_mods) > 0:
@@ -738,7 +739,7 @@ class IssueChecker:
         elif not self.log.fabric_version is None:
             highest_srigt_ver = None
             for mod in self.log.mods:
-                if "speedrunigt" in mod.lower():
+                if has_substring("speedrunigt", mod):
                     match = re.compile(r"-(\d+(?:\.\d+)?)\+").search(mod)
                     if not match is None:
                         try: ver = version.parse(match.group(1))
@@ -1160,7 +1161,7 @@ class IssueChecker:
                 else:
                     builder.error("requires_mod", mod_name)
                 found_crash_cause = True
-            if any(mcsr_mod.lower() in " ".join(required_mods) for mcsr_mod in self.mcsr_mods):
+            if any(has_substring(mcsr_mod, "!".join(required_mods)) for mcsr_mod in self.mcsr_mods):
                 builder.add(*self.log.update_mods)
             
             matches = re.findall(r"Mod '(.*?)' \([^)\n]+\).*? is incompatible with any version of mod '(.*?)'", self.log._content)
@@ -1428,7 +1429,7 @@ class IssueChecker:
                     match = re.search(r"\[(.*?)\]", mod)
                     if match:
                         match = match.group(1)
-                        if "easyinjectbundled" in match: match = "toolscreen"
+                        if has_substring("easyinjectbundled", match): match = "toolscreen"
                         ranked_rong_mods.append("Fabric API" if match == "fabric" else match)
                         found_crash_cause = True
 
@@ -1830,8 +1831,8 @@ class IssueChecker:
             found_crash_cause = True
         
         elif (len(self.log.whatever_mods) == 0 or self.log.has_mod("xaero")) and self.log.has_content("Field too big for insn"):
-            wrong_mods = [mod for mod in self.log.whatever_mods if "xaero" in mod.lower()]
-            if len(wrong_mods) == 1: wrong_mods == ["xaero"]
+            wrong_mods = [mod for mod in self.log.whatever_mods if has_substring("xaero", mod)]
+            if len(wrong_mods) == 1: wrong_mods = ["xaero"]
             builder.error("mods_crash", "`; `".join(wrong_mods))
             found_crash_cause = True
         
@@ -2084,11 +2085,11 @@ class IssueChecker:
             
             wrong_mods = list(set(wrong_mods))
             
-            if not is_mcsr_log and any(mcsr_mod in " ".join(wrong_mods) for mcsr_mod in self.mcsr_mods):
+            if not is_mcsr_log and any(has_substring(mcsr_mod, "!".join(wrong_mods)) for mcsr_mod in self.mcsr_mods):
                 is_mcsr_log = True
 
             if corrupted_config and not experimental:
-                if any("speedrunapi" in mod.lower() for mod in wrong_mods):
+                if any(has_substring("speedrunapi", mod) for mod in wrong_mods):
                     builder.error("mcsr_corrupted_mods_config")
                 elif len(wrong_mods) > 1:
                     builder.error(
@@ -2101,7 +2102,7 @@ class IssueChecker:
                     builder.error("unknown_corrupted_mod_config", experimental=True)
                 found_crash_cause = True
             elif (self.server_id != 1567936318644953279
-                  and "tandem" in " ".join(wrong_mods)
+                  and has_substring("mcsrtandem", "!".join(wrong_mods))
             ):
                 builder.error(
                     "tandem_mod_crash",
@@ -2112,7 +2113,7 @@ class IssueChecker:
                 found_crash_cause = True
             elif (not self.log.is_waywall_log
                   and self.server_id != 1056779246728658984
-                  and "ranked" in " ".join(wrong_mods)
+                  and has_substring("mcsrranked", "!".join(wrong_mods))
             ):
                 builder.error(
                     "ranked_mod_crash",
@@ -2148,7 +2149,7 @@ class IssueChecker:
                     builder.error("mods_crash_disable", "`; `".join(wrong_mods))
                 found_crash_cause = True
             if corrupted_config and experimental:
-                if any("speedrunapi" in mod for mod in wrong_mods):
+                if any(has_substring("speedrunapi", mod) for mod in wrong_mods):
                     builder.error("mcsr_corrupted_mods_config", experimental=experimental)
                 elif len(wrong_mods) > 1:
                     builder.error(

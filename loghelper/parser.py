@@ -7,6 +7,14 @@ from .config import *
 
 logger = logging.getLogger(__name__)
 
+def has_substring(substring: str, string: str) -> bool:
+    def normalize(s: str) -> str:
+        s = s.lower()
+        for c in [" ", "_", "-", "+"]: s = s.replace(c, "")
+        return s
+    
+    return normalize(substring) in normalize(string)
+
 class OperatingSystem(enum.IntEnum):
     WINDOWS = enum.auto()
     LINUX = enum.auto()
@@ -1068,7 +1076,7 @@ class Log:
     def get_mod_version(self, mod_name: str) -> version.Version | None:
         mod_versions = []
         for mod in self.whatever_mods:
-            if not mod_name.lower() in mod.lower():
+            if not has_substring(mod_name, mod):
                 continue
 
             match = re.search(r"(\d+\.\d+(?:\.\d+)?)", mod)
@@ -1103,15 +1111,14 @@ class Log:
         return bool(re.compile(pattern, re.IGNORECASE).search(self.stacktrace))
     
     def has_mod(self, mod_name: str) -> bool:
-        mod_name = mod_name.lower().replace(" ", "").replace("-", "").replace("+", "")
         for mod in self.whatever_mods:
-            if mod_name in mod.lower().replace(" ", "").replace("-", "").replace("+", ""):
+            if has_substring(mod_name, mod):
                 return True
         return False
     
     def has_normal_mod(self, mod_name: str) -> bool:
         for mod in self.mods:
-            if mod_name.lower() in mod.lower():
+            if has_substring(mod_name, mod):
                 return True
         return False
     
