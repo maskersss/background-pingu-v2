@@ -371,6 +371,7 @@ In general, it's a good idea to watch top runs and top runners' streams to get a
     ):
         text = """MCSR Tandem is a mod (currently closed beta) which allows duos to 2v2, similar to MCSR Ranked.
 Website: <https://mcsrtandem.com>
+Modrinth: <https://modrinth.com/mod/mcsr-tandem>
 Discord: https://discord.com/invite/sHY3G68rvj"""
         return await self._respond(ctx, text, mention)
 
@@ -475,19 +476,22 @@ Tutorial: https://youtu.be/l-q-_4R8_6M?t=713 (timestamped)"""
         method: discord.Option(str, choices=["Manual", "Bosefi (Windows)"], required=False, default=None),
     ):
         if method is None:
-            if self.likely_os(ctx.guild_id) == "Windows":
-                method = "Bosefi (Windows)"
-            else:
+            if self.likely_os(ctx.guild_id) == "Linux":
                 method = "Manual"
+            else:
+                method = "Bosefi (Windows)"
         
         cmd_prefix = "/"
         in_channel = ""
+        nbbdebug2 = "/nbbdebug method:Manual"
         for server_id, support_cid, bot_cid in SERVER_SUPPORT_BOT_CHANNEL_IDS:
             if ctx.guild_id == server_id:
                 if not support_cid is None:
                     if ctx.channel_id == support_cid: in_channel = " in this channel"
                     else: in_channel = f" in <#{support_cid}>"
-                    cmd_prefix = "!!" if ctx.guild_id == 83066801105145856 else "/"
+                    if ctx.guild_id == 83066801105145856:
+                        cmd_prefix = "!!"
+                        nbbdebug2 = "!!nbbdebug2"
                 break
         
         if method == "Manual":
@@ -502,10 +506,17 @@ Tutorial: https://youtu.be/l-q-_4R8_6M?t=713 (timestamped)"""
   * Drag and drop these files from your instance folder into Discord: `minecraft/config/mcsr/standardsettings.json` and `minecraft/options.txt` 
 -# You don't need to retype this command, it just sends this text."""
         else:
+            w = m = l = ""
+            if self.likely_os(ctx.guild_id) == "Windows": w = "**"
+            elif self.likely_os(ctx.guild_id) == "Linux": l = "**"
+            else: m = "**"
             text = f"""* Make sure you're switching to 30 FOV when measuring.
 * Make sure you are measuring in accordance to [this image](<https://iili.io/Cpir6n2.jpg>).
-* If you are doing the above correctly, download and run this program to fix your settings: <https://github.com/greenfrogee/Bosefi/releases/latest>.
-* If you are still missing after running Bosefi, use `{cmd_prefix}stillmissing` for more solutions."""
+* If you are doing the above correctly, to fix your settings:
+  * {w}if you're on Windows: download and run [Bosefi](<https://github.com/greenfrogee/Bosefi/releases/latest>).{w}
+  * {m}if you're on macOS: make sure you are using [SlackowWall](<https://github.com/Slackow/SlackowWall>).{m}
+  * {l}if you're on Linux: run `{nbbdebug2}` instead.{l}
+* If you are still missing after doing the above, use `{cmd_prefix}stillmissing` for more solutions."""
 
         return await self._respond(ctx, text, mention)
 
@@ -1262,8 +1273,9 @@ Tutorial: <https://www.youtube.com/watch?v=8NYvWOt42kg>
             text = """Tutorial: <https://youtu.be/lGlnVMDIZNo>
 ⚠️ For some people, ngrok seems to require credit card details."""
         else: # tandem
-            text = """MCSR Tandem is a mod which allows duos to 2v2, similar to MCSR Ranked.
+            text = """MCSR Tandem is a mod (currently closed beta) which allows duos to 2v2, similar to MCSR Ranked.
 Website: <https://mcsrtandem.com>
+Modrinth: <https://modrinth.com/mod/mcsr-tandem>
 Discord: https://discord.com/invite/sHY3G68rvj
 ⚠️ MCSR Tandem is not a way to set up regular co-op speedrunning."""
 
