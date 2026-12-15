@@ -270,7 +270,7 @@ If you want to unlink OneDrive, follow [this link](<https://support.microsoft.co
     ):
         text = """<https://youtu.be/717kfB39gjQ> - original oneshot tutorial with lots of detail on underlying mechanics, but outdated for specific technique. worth watching if you want to understand the mechanics.
 https://youtu.be/R3iebSGQPkU - damageless oneshot tutorial, light on details but explains the technique that is best for regular speedruns.
--# <https://youtu.be/6DLoZLNE_xc?t=504> - rsg damageless (timestamped)
+-# <https://youtu.be/jFNXJIXuDj0> - rsg damageless
 -# [zero oneshot tutorial](<https://youtu.be/15zK6zejNAk>) - only applicable for ranked weekly race and doesn't explain mechanics."""
         return await self._respond(ctx, text, mention)
 
