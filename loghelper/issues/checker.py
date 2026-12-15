@@ -963,7 +963,7 @@ class IssueChecker:
                 and not self.log.has_library("3.3.3/lwjgl")
                 and not self.log.is_newer_than("1.21.5")
             ):
-                builder.error("update_lwjgl")
+                builder.error("update_lwjgl_linux")
                 found_crash_cause = True
             
             elif (not self.log.has_env_var("__GL_THREADED_OPTIMIZATIONS")
@@ -1056,7 +1056,7 @@ class IssueChecker:
                 builder.note("update_lwjgl")
 
         if is_mcsr_log and not self.log.is_newer_than("1.21.5"):
-            if self.log.has_library("3.4.3/lwjgl"):
+            if self.log.has_library("3.4.3-mojang/lwjgl"):
                 builder.error("lwjgl_3_4_3")
                 if self.log.has_content_in_stacktrace("glfw"): found_crash_cause = True
             elif self.log.has_library("3.4.1/lwjgl"):
@@ -1065,6 +1065,15 @@ class IssueChecker:
             elif self.log.has_library("3.3.6/lwjgl"):
                 builder.error("lwjgl_3_3_6")
                 if self.log.has_content_in_stacktrace("glfw"): found_crash_cause = True
+        
+        if self.log.is_newer_than("1.16.1"):
+            if any(self.log.has_library(f"{ver}/lwjgl") for ver in [
+                "3.2.1",
+                "3.1.6",
+                "3.1.2",
+            ]):
+                builder.error("update_lwjgl")
+                found_crash_cause = True
         
         if self.log.has_content_in_stacktrace("GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT"):
             if self.log.operating_system == OperatingSystem.MACOS:
