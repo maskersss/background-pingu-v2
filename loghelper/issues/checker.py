@@ -2315,7 +2315,7 @@ class IssueChecker:
                         mcsr_total += 1
                     
                     if mcsr_total >= 2:
-                        builder.error("mcsr_not_ranked")
+                        builder.info("mcsr_not_ranked")
 
                     replay_indicators = {
                         r"free\s*cam": 1,
