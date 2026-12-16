@@ -723,15 +723,6 @@ Share a 5x5 board of goals with your opponent. - First to 13 goals wins.
 Discord: <https://discord.gg/NSpJHVRgAR>"""
         return await self._respond(ctx, text, mention)
 
-    @commands.slash_command(name="divine", description="Gives an infographic for nether fossil divine.")
-    async def divine(
-        self,
-        ctx: discord.ApplicationContext,
-        mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
-    ):
-        text = "https://cdn.discordapp.com/attachments/433058639956410383/897752137507946496/Screenshot_25.png"
-        return await self._respond(ctx, text, mention)
-
     @commands.slash_command(name="preemptivebug", description="Explains the preemptive bug.")
     async def preemptivebug(
         self,
