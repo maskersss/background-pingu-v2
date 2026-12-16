@@ -542,13 +542,13 @@ Tutorial: https://youtu.be/l-q-_4R8_6M?t=713 (timestamped)"""
 If you still can't figure out why you're missing, send a clip of a missed measurement{in_channel} with Ninjabrain Bot visible."""
         return await self._respond(ctx, text, mention)
 
-    @commands.slash_command(name="nbboverlay", description="Links a guide to using the Ninjabrain Bot overlay with Toolscreen.")
-    async def nbboverlay(
+    @commands.slash_command(name="bedtiming", description="Links an infographic for timing beds for one cycle.")
+    async def bedtiming(
         self,
         ctx: discord.ApplicationContext,
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
     ):
-        text = "https://youtu.be/LG13ljK9RPs?t=61 (timestamped)"
+        text = "https://cdn.discordapp.com/attachments/405839885509984256/914350693312266300/bedtiming.png"
         return await self._respond(ctx, text, mention)
 
     @commands.slash_command(name="noinv", description="Explains how to stop Toolscreen resize hotkeys from triggering in the inventory.")
