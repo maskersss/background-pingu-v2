@@ -84,7 +84,7 @@ class Tips(Cog):
         usage = dict(sorted(usage.items(), key=lambda item: (-item[1], item[0])))
         file = discord.File(
             io.BytesIO(json.dumps(usage, indent=4).encode("utf-8")),
-            filename="tag_stats.json",
+            filename = "tag_stats.json",
         )
 
         return await self._respond(ctx, "", ephemeral=ephemeral, file=file)
