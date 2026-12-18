@@ -468,6 +468,15 @@ Download: <https://github.com/Ninjabrain1/Ninjabrain-Bot/releases/latest>
 Tutorial: https://youtu.be/l-q-_4R8_6M?t=713 (timestamped)"""
         return await self._respond(ctx, text, mention)
     
+    @commands.slash_command(name="nbbapi", description="Explains that you need to enable API in Ninjabrain Bot settings.")
+    async def nbbapi(
+        self,
+        ctx: discord.ApplicationContext,
+        mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
+    ):
+        text = """For external programs, such as Toolscreen or MCSR Tandem, to be able to use Ninjabrain Bot measurements, you have to enable **Settings** > **Advanced** > **Enable API**."""
+        return await self._respond(ctx, text, mention)
+    
     @commands.slash_command(name="nbbdebug", description="Gives a guide to debugging Ninjabrain Bot.")
     async def nbbdebug(
         self,
