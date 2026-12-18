@@ -1044,17 +1044,6 @@ If you're wondering why your settings keep resetting, do `/standardsettings`.
   - Download: **[Windows](https://mods.tildejustin.dev/modpacks/v4/MCSRRanked-Windows-1.16.1-Pro.mrpack) | [macOS](https://mods.tildejustin.dev/modpacks/v4/MCSRRanked-OSX-1.16.1-Pro.mrpack) | [Linux](https://mods.tildejustin.dev/modpacks/v4/MCSRRanked-Linux-1.16.1-Pro.mrpack)**"""
         return await self._respond(ctx, text, mention)'''
 
-    @commands.slash_command(name="modpack", description="Links a speedrunning Modrinth modpack.")
-    async def modpack(
-        self,
-        ctx: discord.ApplicationContext,
-        mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
-    ):
-        text = """Contains all mods that are verifiable on speedrun.com for modern versions of Minecraft.
-To import it into MultiMC/Prism, go to Add Instance > Modrinth, search for "SpeedrunPack", select it and press OK.
-https://modrinth.com/modpack/speedrun"""
-        return await self._respond(ctx, text, mention)
-
     @commands.slash_command(name="practicemaps", description="Gives a list of practice maps.")
     async def practicemaps(
         self,
@@ -1075,15 +1064,6 @@ https://modrinth.com/modpack/speedrun"""
 [Zero cycle](<https://github.com/Mescht/Zero-Practice/releases/latest>) / [Mongeycoaster variant](<https://drive.google.com/drive/folders/1Z9RSDIwlg5E6U5JdrdZPRvqM8AyqZDP->)
 Practice mods:
 [PeepoPractice, for practicing splits](<https://github.com/faluhub/peepoPractice>) (:bangbang: needs java 17+ and is incompatible with fastreset)"""
-        return await self._respond(ctx, text, mention)
-
-    @commands.slash_command(name="mapcheck", description="Gives a link to MapCheck.")
-    async def mapcheck(
-        self,
-        ctx: discord.ApplicationContext,
-        mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
-    ):
-        text = "Application that helps downloading minecraft speedrun practice maps: <https://github.com/cylorun/Map-Check/releases/latest>"
         return await self._respond(ctx, text, mention)
 
     @commands.slash_command(name="boateye", description="Gives a link to boat measurement setup guide.")
