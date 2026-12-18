@@ -870,9 +870,17 @@ Otherwise, if you have an issue/a question, describe it{temp}, and try to provid
         self,
         ctx: discord.ApplicationContext,
         mention: discord.Option(discord.Member, "User to ping with the response", required=False, default=None),
+        method: discord.Option(str, choices=["Bosefi (Windows)", "Manual"], required=False, default="Bosefi (Windows)"),
     ):
-        text = """Download and run this program to set up godsens: <https://github.com/greenfrogee/Bosefi/releases/latest>. Follow all instructions Bosefi gives you.
-
+        if method == "Bosefi (Windows)":
+            text = """Download and run this program to set up godsens: <https://github.com/greenfrogee/Bosefi/releases/latest>. Follow all instructions Bosefi gives you.
+"""
+        else: # Manual
+            text = """* Use [this calculator](https://qmaxxen.github.io/Toolscreen-sens-calc/) to set up your godsens
+* Change your mouse sensitivity in config/mcsr/standardsettings.json to the one given by the calculator (alternatively you can change it in options.txt **IF** you are not using Standard Settings)
+* Change the Global Sensitivity in *Toolscreen ➔ Basic* to the number given by the calculator (you can press Tab after clicking on the slider to type in specific numbers)
+* Enable green boat and update the sensitivity in *Ninjabrain Bot Settings ➔ Optional features ➔ Boat measurement*"""
+        text += """
 ### Green boat explanation:
 Green boat allows you to measure without having to get into a boat, which is easier and is helpful if you don't have one. However, if you ever turn a boat left or right during a run, you must get in and out of a boat without turning left or right to reset your boat angle. You can overlap this with going through a Nether Portal; it's recommended to always do this if you have a boat."""
         return await self._respond(ctx, text, mention)
